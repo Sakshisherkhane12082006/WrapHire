@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Resume Matcher - Blog</title>
+    
+    <!-- External Libraries -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+    
+    <!-- Custom Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@300;400;500;600;700&family=Sora:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="styles.css">
+    
+    <!-- Tailwind Custom Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif'],
+                        'space': ['Space Grotesk', 'sans-serif'],
+                        'sora': ['Sora', 'sans-serif'],
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'glow': 'glow 2s ease-in-out infinite alternate',
+                        'pulse-neon': 'pulse-neon 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'scan': 'scan 3s linear infinite',
+                        'rotate-slow': 'rotate-slow 20s linear infinite',
+                        'bounce-subtle': 'bounce-subtle 3s ease-in-out infinite',
+                        'typewriter': 'typewriter 4s steps(40) 1s forwards',
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        @keyframes typewriter {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+        
+        .blog-card {
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        
+        .blog-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(34, 211, 238, 0.1) 0%, rgba(168, 85, 247, 0.1) 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .blog-card:hover::before {
+            opacity: 1;
+        }
+        
+        .blog-card:hover {
+            transform: translateY(-10px) rotateX(2deg);
+            border-color: rgba(34, 211, 238, 0.3);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4), 0 0 50px rgba(34, 211, 238, 0.1);
+        }
+        
+        .featured-article {
+            background: linear-gradient(135deg, rgba(34, 211, 238, 0.1), rgba(168, 85, 247, 0.1));
+            border: 2px solid transparent;
+            background-clip: padding-box;
+            position: relative;
+        }
+        
+        .featured-article::after {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #22d3ee, #a855f7, #ec4899, #22d3ee);
+            border-radius: 24px;
+            z-index: -1;
+            animation: rotate-slow 10s linear infinite;
+        }
+        
+        .tag {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: rgba(34, 211, 238, 0.1);
+            color: #22d3ee;
+            border: 1px solid rgba(34, 211, 238, 0.3);
+            border-radius: 1.5rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .tag:hover {
+            background: rgba(34, 211, 238, 0.2);
+            border-color: rgba(34, 211, 238, 0.6);
+            transform: scale(1.05);
+        }
+        
+        .tag.active {
+            background: rgba(34, 211, 238, 0.3);
+            border-color: rgba(34, 211, 238, 0.8);
+            box-shadow: 0 0 20px rgba(34, 211, 238, 0.3);
+        }
+        
+        .reading-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 4px;
+            background: linear-gradient(90deg, #22d3ee, #a855f7);
+            z-index: 100;
+            transition: width 0.3s ease;
+        }
+        
+        .ai-animation {
+            background: linear-gradient(-45deg, #22d3ee, #a855f7, #ec4899, #22d3ee);
+            background-size: 400% 400%;
+            animation: gradient-shift 4s ease infinite;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-900 via-purple-900 to-gray-900 min-h-screen font-inter text-white overflow-x-hidden">
+    
+    <!-- Reading Progress Bar -->
+    <div class="reading-progress"></div>
+    
+    <!-- Particles Background -->
+    <div id="particles-js" class="fixed inset-0 z-0"></div>
+    
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 glass-nav backdrop-blur-xl border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex items-center space-x-3 group cursor-pointer">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-r from-cyan-400 via-purple-500 to-pink-500 flex items-center justify-center relative overflow-hidden">
+                        <i class="fas fa-brain text-white text-lg animate-pulse"></i>
+                        <div class="absolute inset-0 bg-white/20 animate-pulse"></div>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold bg-gradient-to-r from-cyan-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
+                            AI ResumeMatcher
+                        </h1>
+                        <p class="text-xs text-gray-400">Powered by Advanced AI</p>
+                    </div>
+                </div>
+                
+                <!-- Navigation Links -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="index.html" class="nav-link">Dashboard</a>
+                    <a href="jobs.html" class="nav-link">Jobs</a>
+                    <a href="leaderboard.html" class="nav-link">Leaderboard</a>
+                    <a href="blog.html" class="nav-link active">Blog</a>
+                    <a href="about.html" class="nav-link">About</a>
+                    <a href="contact.html" class="nav-link">Contact</a>
+                </div>
+                
+                <!-- User Profile -->
+                <div class="flex items-center space-x-4">
+                    <div class="relative">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-r from-purple-400 to-pink-400 flex items-center justify-center cursor-pointer hover:scale-110 transition-transform">
+                            <i class="fas fa-user text-white"></i>
+                        </div>
+                        <div class="absolute -top-1 -right-1 w-4 h-4 bg-green-400 rounded-full border-2 border-gray-900 animate-pulse"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Main Content -->
+    <main class="relative z-10 pt-20">
+        <!-- Hero Section -->
+        <section class="relative py-16 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-7xl mx-auto">
+                <!-- Blog Header -->
+                <div class="text-center mb-12">
+                    <div class="inline-flex items-center space-x-2 px-4 py-2 rounded-full bg-gradient-to-r from-blue-500/20 to-purple-500/20 border border-blue-500/30 mb-6 backdrop-blur-sm">
+                        <i class="fas fa-book-open text-blue-400 animate-pulse"></i>
+                        <span class="text-sm text-blue-300">AI Career Intelligence</span>
+                    </div>
+                    
+                    <h1 class="text-4xl md:text-6xl font-bold mb-6">
+                        <span class="bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent animate-glow">
+                            Career
+                        </span>
+                        <br>
+                        <span class="ai-animation">Intelligence Hub</span>
+                    </h1>
+                    
+                    <p class="text-xl text-gray-300 max-w-3xl mx-auto leading-relaxed mb-8">
+                        Stay ahead of the curve with AI-powered career insights, industry trends, and expert advice to accelerate your professional growth.
+                    </p>
+                    
+                    <!-- Lottie AI Animation -->
+                    <div class="flex justify-center mb-8">
+                        <lottie-player 
+                            src="https://assets2.lottiefiles.com/packages/lf20_fcfjwiyb.json" 
+                            background="transparent" 
+                            speed="1" 
+                            style="width: 200px; height: 200px;" 
+                            loop 
+                            autoplay>
+                        </lottie-player>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Featured Article -->
+        <section class="py-12 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-7xl mx-auto">
+                <div class="featured-article blog-card p-8 mb-16">
+                    <div class="relative z-10">
+                        <div class="flex items-center space-x-4 mb-6">
+                            <div class="flex items-center space-x-2">
+                                <i class="fas fa-star text-yellow-400"></i>
+                                <span class="text-sm text-yellow-300 font-semibold">FEATURED ARTICLE</span>
+                            </div>
+                            <div class="flex items-center space-x-4 text-sm text-gray-400">
+                                <span>March 15, 2024</span>
+                                <span>•</span>
+                                <span>8 min read</span>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                            <div>
+                                <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">
+                                    The Future of AI in Recruitment: What Developers Need to Know
+                                </h2>
+                                <p class="text-gray-300 text-lg mb-6 leading-relaxed">
+                                    Discover how artificial intelligence is revolutionizing the hiring process and what you can do to stay ahead of the curve in 2024.
+                                </p>
+                                <div class="flex flex-wrap gap-3 mb-6">
+                                    <span class="tag">AI Recruitment</span>
+                                    <span class="tag">Career Growth</span>
+                                    <span class="tag">Future Tech</span>
+                                </div>
+                                <button class="btn-primary">
+                                    <i class="fas fa-arrow-right mr-2"></i>Read Full Article
+                                </button>
+                            </div>
+                            <div class="relative">
+                                <img src="https://images.unsplash.com/photo-1555949963-aa79dcee981c?w=600&h=400&fit=crop&auto=format" 
+                                     alt="AI Recruitment" class="rounded-2xl w-full h-80 object-cover">
+                                <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent rounded-2xl"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Filter Tags -->
+        <section class="py-8 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-7xl mx-auto">
+                <div class="flex flex-wrap justify-center gap-4 mb-12">
+                    <span class="tag active" data-filter="all">All Posts</span>
+                    <span class="tag" data-filter="ai">AI & Technology</span>
+                    <span class="tag" data-filter="career">Career Tips</span>
+                    <span class="tag" data-filter="interview">Interview Prep</span>
+                    <span class="tag" data-filter="skills">Skill Development</span>
+                    <span class="tag" data-filter="trends">Industry Trends</span>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Blog Articles Grid -->
+        <section class="py-12 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-7xl mx-auto">
+                <div id="blog-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    
+                    <!-- Blog Post 1 -->
+                    <article class="blog-card p-6" data-category="ai">
+                        <div class="relative z-10">
+                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=250&fit=crop&auto=format" 
+                                 alt="Machine Learning" class="rounded-xl w-full h-48 object-cover mb-4">
+                            <div class="flex items-center space-x-4 text-sm text-gray-400 mb-3">
+                                <span>March 10, 2024</span>
+                                <span>•</span>
+                                <span>5 min read</span>
+                                <span>•</span>
+                                <span class="text-cyan-400">AI & Technology</span>
+                            </div>
+                            <h3 class="text-xl font-bold text-white mb-3 hover:text-cyan-400 transition-colors">
+                                Machine Learning Skills Every Developer Should Master in 2024
+                            </h3>
+                            <p class="text-gray-400 text-sm mb-4 leading-relaxed">
+                                From neural networks to natural language processing, explore the essential ML skills that will set you apart in the competitive tech landscape.
+                            </p>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-2">
+                                    <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=32&h=32&fit=crop&crop=face&auto=format" 
+                                         alt="Author" class="w-8 h-8 rounded-full">
+                                    <span class="text-sm text-gray-300">Alex Johnson</span>
+                                </div>
+                                <button class="text-cyan-400 hover:text-cyan-300 transition-colors">
+                                    <i class="fas fa-arrow-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                    
+                    <!-- Blog Post 2 -->
+                    <article class="blog-card p-6" data-category="career">
+                        <div class="relative z-10">
+                            <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=400&h=250&fit=crop&auto=format" 
+                                 alt="Team Meeting" class="rounded-xl w-full h-48 object-cover mb-4">
+                            <div class="flex items-center space-x-4 text-sm text-gray-400 mb-3">
+                                <span>March 8, 2024</span>
+                                <span>•</span>
+                                <span>7 min read</span>
+                                <span>•</span>
+                                <span class="text-purple-400">Career Tips</span>
+                            </div>
+                            <h3 class="text-xl font-bold text-white mb-3 hover:text-cyan-400 transition-colors">
+                                How to Build a Personal Brand That Gets You Noticed by Recruiters
+                            </h3>
+                            <p class="text-gray-400 text-sm mb-4 leading-relaxed">
+                                Learn the art of professional branding in the digital age. From LinkedIn optimization to portfolio presentation.
+                            </p>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-2">
+                                    <img src="https://images.unsplash.com/photo-1494790108755-2616b9ba4e42?w=32&h=32&fit=crop&crop=face&auto=format" 
+                                         alt="Author" class="w-8 h-8 rounded-full">
+                                    <span class="text-sm text-gray-300">Sarah Chen</span>
+                                </div>
+                                <button class="text-cyan-400 hover:text-cyan-300 transition-colors">
+                                    <i class="fas fa-arrow-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                    
+                    <!-- Blog Post 3 -->
+                    <article class="blog-card p-6" data-category="interview">
+                        <div class="relative z-10">
+                            <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=400&h=250&fit=crop&auto=format" 
+                                 alt="Interview" class="rounded-xl w-full h-48 object-cover mb-4">
+                            <div class="flex items-center space-x-4 text-sm text-gray-400 mb-3">
+                                <span>March 5, 2024</span>
+                                <span>•</span>
+                                <span>6 min read</span>
+                                <span>•</span>
+                                <span class="text-green-400">Interview Prep</span>
+                            </div>
+                            <h3 class="text-xl font-bold text-white mb-3 hover:text-cyan-400 transition-colors">
+                                Top 50 Technical Interview Questions for Senior Developers
+                            </h3>
+                            <p class="text-gray-400 text-sm mb-4 leading-relaxed">
+                                Master the most challenging technical interview questions with detailed explanations and best-practice solutions.
+                            </p>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-2">
+                                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=32&h=32&fit=crop&crop=face&auto=format" 
+                                         alt="Author" class="w-8 h-8 rounded-full">
+                                    <span class="text-sm text-gray-300">Mike Rodriguez</span>
+                                </div>
+                                <button class="text-cyan-400 hover:text-cyan-300 transition-colors">
+                                    <i class="fas fa-arrow-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                    
+                    <!-- Blog Post 4 -->
+                    <article class="blog-card p-6" data-category="skills">
+                        <div class="relative z-10">
+                            <img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=400&h=250&fit=crop&auto=format" 
+                                 alt="Coding" class="rounded-xl w-full h-48 object-cover mb-4">
+                            <div class="flex items-center space-x-4 text-sm text-gray-400 mb-3">
+                                <span>March 3, 2024</span>
+                                <span>•</span>
+                                <span>4 min read</span>
+                                <span>•</span>
+                                <span class="text-yellow-400">Skill Development</span>
+                            </div>
+                            <h3 class="text-xl font-bold text-white mb-3 hover:text-cyan-400 transition-colors">
+                                The Complete Guide to Learning React in 30 Days
+                            </h3>
+                            <p class="text-gray-400 text-sm mb-4 leading-relaxed">
+                                A structured approach to mastering React from zero to hero. Includes projects, resources, and practical exercises.
+                            </p>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-2">
+                                    <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=32&h=32&fit=crop&crop=face&auto=format" 
+                                         alt="Author" class="w-8 h-8 rounded-full">
+                                    <span class="text-sm text-gray-300">Emma Wilson</span>
+                                </div>
+                                <button class="text-cyan-400 hover:text-cyan-300 transition-colors">
+                                    <i class="fas fa-arrow-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                    
+                    <!-- Blog Post 5 -->
+                    <article class="blog-card p-6" data-category="trends">
+                        <div class="relative z-10">
+                            <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=400&h=250&fit=crop&auto=format" 
+                                 alt="Tech Trends" class="rounded-xl w-full h-48 object-cover mb-4">
+                            <div class="flex items-center space-x-4 text-sm text-gray-400 mb-3">
+                                <span>March 1, 2024</span>
+                                <span>•</span>
+                                <span>9 min read</span>
+                                <span>•</span>
+                                <span class="text-pink-400">Industry Trends</span>
+                            </div>
+                            <h3 class="text-xl font-bold text-white mb-3 hover:text-cyan-400 transition-colors">
+                                Remote Work Revolution: How It's Reshaping Tech Careers
+                            </h3>
+                            <p class="text-gray-400 text-sm mb-4 leading-relaxed">
+                                Explore the long-term impact of remote work on technology careers and what it means for your professional future.
+                            </p>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-2">
+                                    <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=32&h=32&fit=crop&crop=face&auto=format" 
+                                         alt="Author" class="w-8 h-8 rounded-full">
+                                    <span class="text-sm text-gray-300">David Park</span>
+                                </div>
+                                <button class="text-cyan-400 hover:text-cyan-300 transition-colors">
+                                    <i class="fas fa-arrow-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                    
+                    <!-- Blog Post 6 -->
+                    <article class="blog-card p-6" data-category="ai">
+                        <div class="relative z-10">
+                            <img src="https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=400&h=250&fit=crop&auto=format" 
+                                 alt="AI Technology" class="rounded-xl w-full h-48 object-cover mb-4">
+                            <div class="flex items-center space-x-4 text-sm text-gray-400 mb-3">
+                                <span>February 28, 2024</span>
+                                <span>•</span>
+                                <span>6 min read</span>
+                                <span>•</span>
+                                <span class="text-cyan-400">AI & Technology</span>
+                            </div>
+                            <h3 class="text-xl font-bold text-white mb-3 hover:text-cyan-400 transition-colors">
+                                ChatGPT for Developers: Advanced Prompting Techniques
+                            </h3>
+                            <p class="text-gray-400 text-sm mb-4 leading-relaxed">
+                                Unlock the full potential of AI assistance in your development workflow with these proven prompting strategies.
+                            </p>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-2">
+                                    <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=32&h=32&fit=crop&crop=face&auto=format" 
+                                         alt="Author" class="w-8 h-8 rounded-full">
+                                    <span class="text-sm text-gray-300">Lisa Anderson</span>
+                                </div>
+                                <button class="text-cyan-400 hover:text-cyan-300 transition-colors">
+                                    <i class="fas fa-arrow-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+                
+                <!-- Load More Button -->
+                <div class="text-center mt-12">
+                    <button id="load-more-posts" class="btn-secondary">
+                        <i class="fas fa-plus mr-2"></i>Load More Articles
+                    </button>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Newsletter Signup -->
+        <section class="py-16 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-4xl mx-auto">
+                <div class="glass-card p-8 text-center">
+                    <div class="w-16 h-16 mx-auto mb-6 rounded-2xl bg-gradient-to-r from-blue-400 to-purple-500 flex items-center justify-center">
+                        <i class="fas fa-envelope text-white text-2xl"></i>
+                    </div>
+                    <h2 class="text-3xl font-bold text-white mb-4">Stay Updated with AI Career Insights</h2>
+                    <p class="text-gray-300 mb-8 max-w-2xl mx-auto">
+                        Get the latest career tips, AI trends, and exclusive content delivered to your inbox every week.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4 max-w-md mx-auto">
+                        <input type="email" placeholder="Enter your email address" 
+                               class="flex-1 form-input">
+                        <button class="btn-primary whitespace-nowrap">
+                            <i class="fas fa-paper-plane mr-2"></i>Subscribe
+                        </button>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-4">
+                        No spam, unsubscribe at any time. Your privacy is our priority.
+                    </p>
+                </div>
+            </div>
+        </section>
+    </main>
+    
+    <!-- Floating AI Assistant Button -->
+    <div id="ai-assistant-btn" class="fixed bottom-8 right-8 z-50">
+        <div class="relative">
+            <button class="w-16 h-16 rounded-full bg-gradient-to-r from-cyan-400 via-purple-500 to-pink-400 flex items-center justify-center shadow-2xl hover:scale-110 transition-all duration-300 animate-bounce-subtle">
+                <i class="fas fa-robot text-white text-xl"></i>
+            </button>
+            <div class="absolute -top-1 -right-1 w-4 h-4 bg-green-400 rounded-full border-2 border-gray-900 animate-pulse"></div>
+            <!-- Pulse Rings -->
+            <div class="absolute inset-0 rounded-full bg-cyan-400/30 animate-ping"></div>
+            <div class="absolute inset-2 rounded-full bg-purple-400/20 animate-ping animation-delay-150"></div>
+        </div>
+    </div>
+    
+    <!-- Custom Scripts -->
+    <script src="script.js"></script>
+    <script src="blog.js"></script>
+</body>
+</html>

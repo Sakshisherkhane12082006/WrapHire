@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Resume Matcher - About</title>
+    
+    <!-- External Libraries -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+    
+    <!-- Custom Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@300;400;500;600;700&family=Sora:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="styles.css">
+    
+    <!-- Tailwind Custom Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif'],
+                        'space': ['Space Grotesk', 'sans-serif'],
+                        'sora': ['Sora', 'sans-serif'],
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'glow': 'glow 2s ease-in-out infinite alternate',
+                        'pulse-neon': 'pulse-neon 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'scan': 'scan 3s linear infinite',
+                        'rotate-slow': 'rotate-slow 20s linear infinite',
+                        'bounce-subtle': 'bounce-subtle 3s ease-in-out infinite',
+                        'neural-pulse': 'neural-pulse 3s ease-in-out infinite',
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        @keyframes neural-pulse {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.05); }
+        }
+        
+        .team-card {
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        
+        .team-card:hover {
+            transform: translateY(-20px) rotateX(5deg);
+            border-color: rgba(34, 211, 238, 0.3);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4), 0 0 50px rgba(34, 211, 238, 0.2);
+        }
+        
+        .timeline-item {
+            position: relative;
+            padding-left: 3rem;
+            margin-bottom: 3rem;
+        }
+        
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 2px;
+            height: 100%;
+            background: linear-gradient(180deg, #22d3ee, #a855f7);
+            border-radius: 1px;
+        }
+        
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            left: -8px;
+            top: 0;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #22d3ee, #a855f7);
+            box-shadow: 0 0 20px rgba(34, 211, 238, 0.5);
+        }
+        
+        .neural-network {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            overflow: hidden;
+        }
+        
+        .neural-node {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #22d3ee, #a855f7);
+            animation: neural-pulse 3s ease-in-out infinite;
+        }
+        
+        .neural-connection {
+            position: absolute;
+            height: 2px;
+            background: linear-gradient(90deg, rgba(34, 211, 238, 0.3), rgba(168, 85, 247, 0.3));
+            border-radius: 1px;
+            animation: neural-pulse 2s ease-in-out infinite;
+        }
+        
+        .mission-text {
+            background: linear-gradient(-45deg, #22d3ee, #a855f7, #ec4899, #22d3ee);
+            background-size: 400% 400%;
+            animation: gradient-shift 6s ease infinite;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .stats-counter {
+            font-size: 3rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #22d3ee, #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-900 via-purple-900 to-gray-900 min-h-screen font-inter text-white overflow-x-hidden">
+    
+    <!-- Particles Background -->
+    <div id="particles-js" class="fixed inset-0 z-0"></div>
+    
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 glass-nav backdrop-blur-xl border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex items-center space-x-3 group cursor-pointer">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-r from-cyan-400 via-purple-500 to-pink-500 flex items-center justify-center relative overflow-hidden">
+                        <i class="fas fa-brain text-white text-lg animate-pulse"></i>
+                        <div class="absolute inset-0 bg-white/20 animate-pulse"></div>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold bg-gradient-to-r from-cyan-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
+                            AI ResumeMatcher
+                        </h1>
+                        <p class="text-xs text-gray-400">Powered by Advanced AI</p>
+                    </div>
+                </div>
+                
+                <!-- Navigation Links -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="index.html" class="nav-link">Dashboard</a>
+                    <a href="jobs.html" class="nav-link">Jobs</a>
+                    <a href="leaderboard.html" class="nav-link">Leaderboard</a>
+                    <a href="blog.html" class="nav-link">Blog</a>
+                    <a href="about.html" class="nav-link active">About</a>
+                    <a href="contact.html" class="nav-link">Contact</a>
+                </div>
+                
+                <!-- User Profile -->
+                <div class="flex items-center space-x-4">
+                    <div class="relative">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-r from-purple-400 to-pink-400 flex items-center justify-center cursor-pointer hover:scale-110 transition-transform">
+                            <i class="fas fa-user text-white"></i>
+                        </div>
+                        <div class="absolute -top-1 -right-1 w-4 h-4 bg-green-400 rounded-full border-2 border-gray-900 animate-pulse"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Main Content -->
+    <main class="relative z-10 pt-20">
+        <!-- Hero Section -->
+        <section class="relative py-20 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center mb-16">
+                    <div class="inline-flex items-center space-x-2 px-4 py-2 rounded-full bg-gradient-to-r from-indigo-500/20 to-purple-500/20 border border-indigo-500/30 mb-8 backdrop-blur-sm">
+                        <i class="fas fa-rocket text-indigo-400 animate-pulse"></i>
+                        <span class="text-sm text-indigo-300">Our Mission</span>
+                    </div>
+                    
+                    <h1 class="text-5xl md:text-7xl font-bold mb-8">
+                        <span class="bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent animate-glow">
+                            Revolutionizing
+                        </span>
+                        <br>
+                        <span class="mission-text">Career Matching</span>
+                    </h1>
+                    
+                    <p class="text-xl text-gray-300 max-w-4xl mx-auto leading-relaxed mb-12">
+                        We're building the future of career acceleration through advanced AI technology. Our platform connects talented developers with their dream opportunities using cutting-edge machine learning algorithms.
+                    </p>
+                    
+                    <!-- Mission Stats -->
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-8 mb-12">
+                        <div class="text-center">
+                            <div class="stats-counter" data-counter="1.2M">0</div>
+                            <p class="text-gray-400 font-medium">Developers Helped</p>
+                        </div>
+                        <div class="text-center">
+                            <div class="stats-counter" data-counter="50K">0</div>
+                            <p class="text-gray-400 font-medium">Companies Partner</p>
+                        </div>
+                        <div class="text-center">
+                            <div class="stats-counter" data-counter="98.7">0</div>
+                            <p class="text-gray-400 font-medium">Match Accuracy %</p>
+                        </div>
+                        <div class="text-center">
+                            <div class="stats-counter" data-counter="2.3">0</div>
+                            <p class="text-gray-400 font-medium">Avg. Days to Hire</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- AI Architecture Section -->
+        <section class="py-16 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center mb-16">
+                    <h2 class="text-4xl font-bold text-white mb-6">Our AI Architecture</h2>
+                    <p class="text-xl text-gray-300 max-w-3xl mx-auto">
+                        Powered by advanced neural networks and machine learning algorithms that understand both technical skills and cultural fit.
+                    </p>
+                </div>
+                
+                <div class="glass-card p-8 mb-12">
+                    <div class="neural-network mb-8">
+                        <!-- Neural Network Visualization -->
+                        <div class="neural-node" style="top: 20%; left: 10%;"></div>
+                        <div class="neural-node" style="top: 60%; left: 15%;"></div>
+                        <div class="neural-node" style="top: 40%; left: 25%;"></div>
+                        <div class="neural-node" style="top: 80%; left: 20%;"></div>
+                        
+                        <div class="neural-node" style="top: 10%; left: 45%;"></div>
+                        <div class="neural-node" style="top: 30%; left: 50%;"></div>
+                        <div class="neural-node" style="top: 70%; left: 48%;"></div>
+                        <div class="neural-node" style="top: 90%; left: 52%;"></div>
+                        
+                        <div class="neural-node" style="top: 25%; left: 85%;"></div>
+                        <div class="neural-node" style="top: 45%; left: 90%;"></div>
+                        <div class="neural-node" style="top: 65%; left: 88%;"></div>
+                        
+                        <!-- Connections -->
+                        <div class="neural-connection" style="top: 22%; left: 12%; width: 30%; transform: rotate(15deg);"></div>
+                        <div class="neural-connection" style="top: 42%; left: 27%; width: 20%; transform: rotate(-10deg);"></div>
+                        <div class="neural-connection" style="top: 62%; left: 17%; width: 30%; transform: rotate(25deg);"></div>
+                        <div class="neural-connection" style="top: 32%; left: 52%; width: 35%; transform: rotate(10deg);"></div>
+                        <div class="neural-connection" style="top: 72%; left: 50%; width: 35%; transform: rotate(-15deg);"></div>
+                        
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <div class="text-center">
+                                <lottie-player 
+                                    src="https://assets5.lottiefiles.com/packages/lf20_qp1q7mct.json" 
+                                    background="transparent" 
+                                    speed="0.5" 
+                                    style="width: 150px; height: 150px;" 
+                                    loop 
+                                    autoplay>
+                                </lottie-player>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        <div class="text-center p-6 rounded-2xl bg-gradient-to-br from-cyan-500/10 to-blue-500/10 border border-cyan-500/20">
+                            <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-r from-cyan-400 to-blue-500 flex items-center justify-center">
+                                <i class="fas fa-brain text-white text-xl"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-cyan-400 mb-3">Natural Language Processing</h3>
+                            <p class="text-gray-300 text-sm">Advanced NLP algorithms analyze resume content, extracting skills, experience, and achievements with 99.2% accuracy.</p>
+                        </div>
+                        
+                        <div class="text-center p-6 rounded-2xl bg-gradient-to-br from-purple-500/10 to-pink-500/10 border border-purple-500/20">
+                            <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-r from-purple-400 to-pink-500 flex items-center justify-center">
+                                <i class="fas fa-network-wired text-white text-xl"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-purple-400 mb-3">Deep Learning Models</h3>
+                            <p class="text-gray-300 text-sm">Convolutional neural networks trained on millions of successful job matches to predict compatibility scores.</p>
+                        </div>
+                        
+                        <div class="text-center p-6 rounded-2xl bg-gradient-to-br from-green-500/10 to-emerald-500/10 border border-green-500/20">
+                            <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-r from-green-400 to-emerald-500 flex items-center justify-center">
+                                <i class="fas fa-chart-line text-white text-xl"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-green-400 mb-3">Predictive Analytics</h3>
+                            <p class="text-gray-300 text-sm">Machine learning models that predict career trajectory and identify the best growth opportunities for each candidate.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Timeline Section -->
+        <section class="py-16 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-4xl mx-auto">
+                <div class="text-center mb-16">
+                    <h2 class="text-4xl font-bold text-white mb-6">Our Journey</h2>
+                    <p class="text-xl text-gray-300">From startup idea to AI-powered career platform</p>
+                </div>
+                
+                <div class="relative">
+                    <div class="timeline-item">
+                        <div class="glass-card p-6">
+                            <div class="flex items-center space-x-3 mb-4">
+                                <div class="w-12 h-12 rounded-full bg-gradient-to-r from-blue-400 to-cyan-500 flex items-center justify-center">
+                                    <i class="fas fa-lightbulb text-white"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-xl font-bold text-white">The Idea (2022)</h3>
+                                    <p class="text-cyan-400 text-sm">Founding Vision</p>
+                                </div>
+                            </div>
+                            <p class="text-gray-300">Two former Google engineers recognized the inefficiency in traditional recruitment and envisioned an AI-powered solution that could revolutionize career matching.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-item">
+                        <div class="glass-card p-6">
+                            <div class="flex items-center space-x-3 mb-4">
+                                <div class="w-12 h-12 rounded-full bg-gradient-to-r from-purple-400 to-pink-500 flex items-center justify-center">
+                                    <i class="fas fa-code text-white"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-xl font-bold text-white">MVP Launch (2023)</h3>
+                                    <p class="text-purple-400 text-sm">First Product</p>
+                                </div>
+                            </div>
+                            <p class="text-gray-300">Launched our minimum viable product with basic AI matching capabilities. Onboarded 1,000 beta users and achieved 85% match satisfaction rate.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-item">
+                        <div class="glass-card p-6">
+                            <div class="flex items-center space-x-3 mb-4">
+                                <div class="w-12 h-12 rounded-full bg-gradient-to-r from-green-400 to-emerald-500 flex items-center justify-center">
+                                    <i class="fas fa-rocket text-white"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-xl font-bold text-white">Series A (2023)</h3>
+                                    <p class="text-green-400 text-sm">Growth Capital</p>
+                                </div>
+                            </div>
+                            <p class="text-gray-300">Raised $15M Series A funding led by Andreessen Horowitz. Expanded team to 25 engineers and data scientists to enhance our AI capabilities.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-item">
+                        <div class="glass-card p-6 border-2 border-cyan-400/50">
+                            <div class="flex items-center space-x-3 mb-4">
+                                <div class="w-12 h-12 rounded-full bg-gradient-to-r from-cyan-400 to-blue-500 flex items-center justify-center">
+                                    <i class="fas fa-star text-white"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-xl font-bold text-white">AI Revolution (2024)</h3>
+                                    <p class="text-cyan-400 text-sm">Current Focus</p>
+                                </div>
+                            </div>
+                            <p class="text-gray-300">Launched advanced neural networks achieving 98.7% match accuracy. Serving 1.2M+ developers and partnering with 50K+ companies worldwide.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Team Section -->
+        <section class="py-16 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center mb-16">
+                    <h2 class="text-4xl font-bold text-white mb-6">Meet Our Team</h2>
+                    <p class="text-xl text-gray-300">World-class engineers and researchers building the future of careers</p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Team Member 1 -->
+                    <div class="team-card p-8 text-center">
+                        <div class="relative mb-6">
+                            <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face&auto=format" 
+                                 alt="Alex Chen" class="w-24 h-24 rounded-full mx-auto border-4 border-cyan-400">
+                            <div class="absolute -bottom-2 left-1/2 transform -translate-x-1/2 w-8 h-8 rounded-full bg-gradient-to-r from-cyan-400 to-purple-500 flex items-center justify-center">
+                                <i class="fas fa-crown text-white text-sm"></i>
+                            </div>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2">Alex Chen</h3>
+                        <p class="text-cyan-400 mb-3">Co-Founder & CEO</p>
+                        <p class="text-gray-400 text-sm mb-4">Former Principal Engineer at Google. PhD in Machine Learning from Stanford. Passionate about democratizing career opportunities through AI.</p>
+                        <div class="flex justify-center space-x-3">
+                            <a href="#" class="w-8 h-8 rounded-full bg-blue-600 hover:bg-blue-700 flex items-center justify-center transition-colors">
+                                <i class="fab fa-linkedin text-white text-sm"></i>
+                            </a>
+                            <a href="#" class="w-8 h-8 rounded-full bg-gray-800 hover:bg-gray-700 flex items-center justify-center transition-colors">
+                                <i class="fab fa-github text-white text-sm"></i>
+                            </a>
+                            <a href="#" class="w-8 h-8 rounded-full bg-blue-500 hover:bg-blue-600 flex items-center justify-center transition-colors">
+                                <i class="fab fa-twitter text-white text-sm"></i>
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <!-- Team Member 2 -->
+                    <div class="team-card p-8 text-center">
+                        <div class="relative mb-6">
+                            <img src="https://images.unsplash.com/photo-1494790108755-2616b9ba4e42?w=150&h=150&fit=crop&crop=face&auto=format" 
+                                 alt="Sarah Kim" class="w-24 h-24 rounded-full mx-auto border-4 border-purple-400">
+                            <div class="absolute -bottom-2 left-1/2 transform -translate-x-1/2 w-8 h-8 rounded-full bg-gradient-to-r from-purple-400 to-pink-500 flex items-center justify-center">
+                                <i class="fas fa-brain text-white text-sm"></i>
+                            </div>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2">Sarah Kim</h3>
+                        <p class="text-purple-400 mb-3">Co-Founder & CTO</p>
+                        <p class="text-gray-400 text-sm mb-4">Ex-Meta AI Research Lead. MS Computer Science from MIT. Expert in neural networks and natural language processing systems.</p>
+                        <div class="flex justify-center space-x-3">
+                            <a href="#" class="w-8 h-8 rounded-full bg-blue-600 hover:bg-blue-700 flex items-center justify-center transition-colors">
+                                <i class="fab fa-linkedin text-white text-sm"></i>
+                            </a>
+                            <a href="#" class="w-8 h-8 rounded-full bg-gray-800 hover:bg-gray-700 flex items-center justify-center transition-colors">
+                                <i class="fab fa-github text-white text-sm"></i>
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <!-- Team Member 3 -->
+                    <div class="team-card p-8 text-center">
+                        <div class="relative mb-6">
+                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face&auto=format" 
+                                 alt="Mike Rodriguez" class="w-24 h-24 rounded-full mx-auto border-4 border-green-400">
+                            <div class="absolute -bottom-2 left-1/2 transform -translate-x-1/2 w-8 h-8 rounded-full bg-gradient-to-r from-green-400 to-emerald-500 flex items-center justify-center">
+                                <i class="fas fa-chart-line text-white text-sm"></i>
+                            </div>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2">Mike Rodriguez</h3>
+                        <p class="text-green-400 mb-3">Head of AI Research</p>
+                        <p class="text-gray-400 text-sm mb-4">Former OpenAI researcher. PhD in Artificial Intelligence from Carnegie Mellon. Pioneer in large-scale machine learning systems.</p>
+                        <div class="flex justify-center space-x-3">
+                            <a href="#" class="w-8 h-8 rounded-full bg-blue-600 hover:bg-blue-700 flex items-center justify-center transition-colors">
+                                <i class="fab fa-linkedin text-white text-sm"></i>
+                            </a>
+                            <a href="#" class="w-8 h-8 rounded-full bg-gray-800 hover:bg-gray-700 flex items-center justify-center transition-colors">
+                                <i class="fab fa-github text-white text-sm"></i>
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <!-- Team Member 4 -->
+                    <div class="team-card p-8 text-center">
+                        <div class="relative mb-6">
+                            <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop&crop=face&auto=format" 
+                                 alt="Emma Wilson" class="w-24 h-24 rounded-full mx-auto border-4 border-pink-400">
+                            <div class="absolute -bottom-2 left-1/2 transform -translate-x-1/2 w-8 h-8 rounded-full bg-gradient-to-r from-pink-400 to-red-500 flex items-center justify-center">
+                                <i class="fas fa-palette text-white text-sm"></i>
+                            </div>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2">Emma Wilson</h3>
+                        <p class="text-pink-400 mb-3">Head of Design</p>
+                        <p class="text-gray-400 text-sm mb-4">Former Apple Design Lead. Expert in human-centered AI interfaces. Creating intuitive experiences that make AI accessible to everyone.</p>
+                        <div class="flex justify-center space-x-3">
+                            <a href="#" class="w-8 h-8 rounded-full bg-blue-600 hover:bg-blue-700 flex items-center justify-center transition-colors">
+                                <i class="fab fa-linkedin text-white text-sm"></i>
+                            </a>
+                            <a href="#" class="w-8 h-8 rounded-full bg-pink-600 hover:bg-pink-700 flex items-center justify-center transition-colors">
+                                <i class="fab fa-dribbble text-white text-sm"></i>
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <!-- Team Member 5 -->
+                    <div class="team-card p-8 text-center">
+                        <div class="relative mb-6">
+                            <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&h=150&fit=crop&crop=face&auto=format" 
+                                 alt="David Park" class="w-24 h-24 rounded-full mx-auto border-4 border-yellow-400">
+                            <div class="absolute -bottom-2 left-1/2 transform -translate-x-1/2 w-8 h-8 rounded-full bg-gradient-to-r from-yellow-400 to-orange-500 flex items-center justify-center">
+                                <i class="fas fa-shield-alt text-white text-sm"></i>
+                            </div>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2">David Park</h3>
+                        <p class="text-yellow-400 mb-3">Head of Security</p>
+                        <p class="text-gray-400 text-sm mb-4">Former Microsoft Security Architect. Ensuring privacy and security of candidate data with enterprise-grade infrastructure.</p>
+                        <div class="flex justify-center space-x-3">
+                            <a href="#" class="w-8 h-8 rounded-full bg-blue-600 hover:bg-blue-700 flex items-center justify-center transition-colors">
+                                <i class="fab fa-linkedin text-white text-sm"></i>
+                            </a>
+                            <a href="#" class="w-8 h-8 rounded-full bg-gray-800 hover:bg-gray-700 flex items-center justify-center transition-colors">
+                                <i class="fab fa-github text-white text-sm"></i>
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <!-- Team Member 6 -->
+                    <div class="team-card p-8 text-center">
+                        <div class="relative mb-6">
+                            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&h=150&fit=crop&crop=face&auto=format" 
+                                 alt="Lisa Anderson" class="w-24 h-24 rounded-full mx-auto border-4 border-indigo-400">
+                            <div class="absolute -bottom-2 left-1/2 transform -translate-x-1/2 w-8 h-8 rounded-full bg-gradient-to-r from-indigo-400 to-blue-500 flex items-center justify-center">
+                                <i class="fas fa-handshake text-white text-sm"></i>
+                            </div>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2">Lisa Anderson</h3>
+                        <p class="text-indigo-400 mb-3">VP of Partnerships</p>
+                        <p class="text-gray-400 text-sm mb-4">Former Salesforce Enterprise Sales Director. Building strategic partnerships with Fortune 500 companies and fast-growing startups.</p>
+                        <div class="flex justify-center space-x-3">
+                            <a href="#" class="w-8 h-8 rounded-full bg-blue-600 hover:bg-blue-700 flex items-center justify-center transition-colors">
+                                <i class="fab fa-linkedin text-white text-sm"></i>
+                            </a>
+                            <a href="#" class="w-8 h-8 rounded-full bg-blue-500 hover:bg-blue-600 flex items-center justify-center transition-colors">
+                                <i class="fab fa-twitter text-white text-sm"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Join Team CTA -->
+                <div class="text-center mt-16">
+                    <div class="glass-card p-8 max-w-2xl mx-auto">
+                        <h3 class="text-2xl font-bold text-white mb-4">Join Our Team</h3>
+                        <p class="text-gray-300 mb-6">We're always looking for exceptional talent to help us build the future of careers. Join us in our mission to democratize career opportunities.</p>
+                        <a href="contact.html" class="btn-primary">
+                            <i class="fas fa-users mr-2"></i>View Open Positions
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    
+    <!-- Floating AI Assistant Button -->
+    <div id="ai-assistant-btn" class="fixed bottom-8 right-8 z-50">
+        <div class="relative">
+            <button class="w-16 h-16 rounded-full bg-gradient-to-r from-cyan-400 via-purple-500 to-pink-400 flex items-center justify-center shadow-2xl hover:scale-110 transition-all duration-300 animate-bounce-subtle">
+                <i class="fas fa-robot text-white text-xl"></i>
+            </button>
+            <div class="absolute -top-1 -right-1 w-4 h-4 bg-green-400 rounded-full border-2 border-gray-900 animate-pulse"></div>
+            <!-- Pulse Rings -->
+            <div class="absolute inset-0 rounded-full bg-cyan-400/30 animate-ping"></div>
+            <div class="absolute inset-2 rounded-full bg-purple-400/20 animate-ping animation-delay-150"></div>
+        </div>
+    </div>
+    
+    <!-- Custom Scripts -->
+    <script src="script.js"></script>
+    <script src="about.js"></script>
+</body>
+</html>
